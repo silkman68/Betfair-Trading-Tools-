@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<title>lay-under-0-5.html</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#ffffff;
+    --canvas-subtle:#f6f8fa;
+    --fg:#1f2328;
+    --fg-muted:#656d76;
+    --border:#d0d7de;
+    --accent:#0969da;
+    --accent-subtle:#ddf4ff;
+    --success-fg:#1a7f37;
+    --success-bg:#dafbe1;
+    --success-border:#4ac26b;
+    --danger-fg:#cf222e;
+    --danger-bg:#ffebe9;
+    --danger-border:#ff8182;
+    --warning-fg:#9a6700;
+    --warning-bg:#fff8c5;
+    --warning-border:#d4a72c;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+    --sans: "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--canvas); color:var(--fg);
+    font-family:var(--sans); font-size:16px; line-height:1.45;
+    -webkit-text-size-adjust:100%;
+  }
+  a{color:var(--accent);}
+
+  .breadcrumb{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding:12px 16px; border-bottom:1px solid var(--border);
+    font-family:var(--mono); font-size:13px; color:var(--fg-muted);
+  }
+  .breadcrumb b{color:var(--fg); font-weight:600;}
+  .branch-pill{
+    display:inline-flex; align-items:center; gap:4px;
+    border:1px solid var(--border); border-radius:999px;
+    padding:1px 8px; font-size:12px; color:var(--fg-muted);
+    margin-left:auto;
+  }
+
+  .wrap{max-width:560px; margin:0 auto; padding:0 0 40px;}
+
+  .file-card{
+    border:1px solid var(--border); border-radius:6px;
+    margin:16px; overflow:hidden;
+  }
+  .file-card-header{
+    background:var(--canvas-subtle); border-bottom:1px solid var(--border);
+    padding:10px 16px; display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--mono); font-size:13px; color:var(--fg-muted);
+  }
+  .file-card-body{padding:20px;}
+
+  h1{font-size:22px; margin:0 0 2px; letter-spacing:-0.01em;}
+  .subtitle{color:var(--fg-muted); font-size:14px; margin:0 0 20px;}
+
+  fieldset{border:0; margin:0 0 20px; padding:0;}
+  legend{
+    font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--fg-muted); margin-bottom:10px; padding:0;
+  }
+  .row{display:flex; gap:10px; margin-bottom:10px;}
+  .row > div{flex:1; min-width:0;}
+  label{display:block; font-size:13px; color:var(--fg-muted); margin-bottom:4px;}
+  input[type=number]{
+    width:100%; font-family:var(--sans); font-size:16px; color:var(--fg);
+    background:var(--canvas); border:1px solid var(--border); border-radius:6px;
+    padding:9px 10px; min-height:40px;
+  }
+  input[type=number]:focus{
+    outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(9,105,218,.25);
+  }
+  .hint{font-size:12px; color:var(--fg-muted); margin-top:4px;}
+
+  details{
+    border:1px solid var(--border); border-radius:6px; margin-bottom:20px;
+    background:var(--canvas-subtle);
+  }
+  summary{
+    cursor:pointer; padding:10px 14px; font-size:13px; font-weight:600;
+    display:flex; align-items:center; gap:6px;
+  }
+  details .details-body{padding:0 14px 14px; font-size:13px; color:var(--fg-muted);}
+  details .details-body code{font-family:var(--mono); background:var(--canvas); border:1px solid var(--border); border-radius:4px; padding:1px 4px;}
+  details .details-body ul{margin:6px 0; padding-left:18px;}
+
+  .divider{height:1px; background:var(--border); margin:20px 0;}
+
+  .headline{text-align:center; margin-bottom:16px;}
+  .headline .num{
+    font-family:var(--mono); font-size:48px; font-weight:700; line-height:1;
+    letter-spacing:-0.02em;
+  }
+  .headline .label{font-size:13px; color:var(--fg-muted); margin-top:4px;}
+  .placeholder{
+    text-align:center; color:var(--fg-muted); font-size:14px;
+    padding:24px 12px; border:1px dashed var(--border); border-radius:6px;
+  }
+
+  .stat-grid{display:flex; gap:10px; margin-bottom:16px;}
+  .stat{
+    flex:1; border:1px solid var(--border); border-radius:6px; padding:10px 12px;
+    text-align:center;
+  }
+  .stat .v{font-family:var(--mono); font-size:16px; font-weight:600;}
+  .stat .l{font-size:11px; color:var(--fg-muted); margin-top:2px;}
+
+  .gh-alert{
+    border:1px solid var(--border); border-left:4px solid var(--border);
+    border-radius:6px; padding:12px 14px; margin-bottom:16px;
+  }
+  .gh-alert-title{
+    font-weight:600; font-size:14px; display:flex; align-items:center; gap:6px; margin-bottom:6px;
+  }
+  .gh-alert ul{margin:0; padding-left:0; list-style:none; font-size:13px;}
+  .gh-alert li{display:flex; gap:6px; align-items:flex-start; margin-bottom:4px;}
+  .gh-alert li .m{font-family:var(--mono); color:var(--fg-muted);}
+
+  .gh-alert.go{background:var(--success-bg); border-color:var(--success-border);}
+  .gh-alert.go .gh-alert-title{color:var(--success-fg);}
+  .gh-alert.caution{background:var(--warning-bg); border-color:var(--warning-border);}
+  .gh-alert.caution .gh-alert-title{color:var(--warning-fg);}
+  .gh-alert.nobet{background:var(--danger-bg); border-color:var(--danger-border);}
+  .gh-alert.nobet .gh-alert-title{color:var(--danger-fg);}
+
+  .trade-grid{display:flex; gap:10px;}
+  .trade-grid .stat .v{font-size:15px;}
+
+  footer{
+    text-align:center; font-family:var(--mono); font-size:11px; color:var(--fg-muted);
+    padding:16px; border-top:1px solid var(--border); margin-top:8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="breadcrumb">
+  📁 silkman68 / betfair-tools / <b>lay-under-0-5.html</b>
+  <span class="branch-pill">⑂ main</span>
+</div>
+
+<div class="wrap">
+  <div class="file-card">
+    <div class="file-card-header">
+      <span>lay-under-0-5.html</span>
+      <span>calculates locally</span>
+    </div>
+    <div class="file-card-body">
+      <h1>Lay Under 0.5 Goals</h1>
+      <p class="subtitle">Poisson entry check for the Golden Rules framework — still 0-0, live.</p>
+
+      <details>
+        <summary>▸ Golden Rules this checks against</summary>
+        <div class="details-body">
+          <ul>
+            <li>Enter only when model P(goal) is <code>≥ 85%</code></li>
+            <li>Preferred lay odds band: <code>1.30 – 1.65</code></li>
+            <li>Flat staking, one market at a time</li>
+          </ul>
+        </div>
+      </details>
+
+      <fieldset>
+        <legend>Match state</legend>
+        <div class="row">
+          <div>
+            <label for="minute">Minute now</label>
+            <input type="number" id="minute" inputmode="numeric" value="45" min="0" max="120">
+          </div>
+          <div>
+            <label for="stoppage">+ Added time (est.)</label>
+            <input type="number" id="stoppage" inputmode="numeric" value="3" min="0" max="15">
+          </div>
+        </div>
+        <div class="hint">Tool assumes the score is still 0-0 — that's the only time Under 0.5 is live.</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Goal expectancy</legend>
+        <div class="row">
+          <div>
+            <label for="teamA">Team A goals/match</label>
+            <input type="number" id="teamA" inputmode="decimal" step="0.01" placeholder="e.g. 1.40">
+          </div>
+          <div>
+            <label for="teamB">Team B goals/match</label>
+            <input type="number" id="teamB" inputmode="decimal" step="0.01" placeholder="e.g. 1.10">
+          </div>
+        </div>
+        <div>
+          <label for="liveXG">Live combined xG so far (optional)</label>
+          <input type="number" id="liveXG" inputmode="decimal" step="0.01" placeholder="from Sofascore, optional">
+        </div>
+        <div class="hint">If entered, live xG pace is blended with the season rate — weighted more heavily the further the match has gone.</div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Market &amp; stake</legend>
+        <div class="row">
+          <div>
+            <label for="odds">Lay odds on Under 0.5</label>
+            <input type="number" id="odds" inputmode="decimal" step="0.01" placeholder="e.g. 1.45">
+          </div>
+          <div>
+            <label for="stake">Stake £</label>
+            <input type="number" id="stake" inputmode="decimal" step="0.5" value="1">
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="divider"></div>
+
+      <div id="results">
+        <div class="placeholder">Enter both teams' goals/match to see the model.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>calculates in your browser · nothing leaves your phone</footer>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const num = id => parseFloat($(id).value);
+
+  function fmtPct(x){ return (x*100).toFixed(1) + '%'; }
+  function fmtOdds(x){ return isFinite(x) ? x.toFixed(2) : '—'; }
+  function fmtMoney(x){ return '£' + x.toFixed(2); }
+
+  function calc(){
+    const minute = Math.min(Math.max(num('minute') || 0, 0), 120);
+    const stoppage = Math.min(Math.max(num('stoppage') || 0, 0), 15);
+    const remaining = Math.max(90 - minute, 0) + stoppage;
+
+    const teamA = num('teamA');
+    const teamB = num('teamB');
+    const liveXG = $('liveXG').value === '' ? null : num('liveXG');
+    const odds = num('odds');
+    const stake = (num('stake') || 1);
+
+    const results = $('results');
+
+    if (isNaN(teamA) || isNaN(teamB)) {
+      results.innerHTML = '<div class="placeholder">Enter both teams\' goals/match to see the model.</div>';
+      return;
+    }
+
+    const baseLambdaFull = teamA + teamB;
+    const baseLambdaRemaining = baseLambdaFull * (remaining / 90);
+
+    let lambdaRemaining = baseLambdaRemaining;
+    let blended = false;
+    if (liveXG !== null && !isNaN(liveXG) && minute > 0) {
+      const pace = (liveXG / minute) * remaining;
+      const weight = Math.min(minute / 90, 0.7);
+      lambdaRemaining = weight * pace + (1 - weight) * baseLambdaRemaining;
+      blended = true;
+    }
+
+    const pGoal = 1 - Math.exp(-lambdaRemaining);
+    const pNoGoal = Math.exp(-lambdaRemaining);
+    const fairOdds = pNoGoal > 0 ? 1 / pNoGoal : Infinity;
+
+    const hasOdds = !isNaN(odds) && odds > 1;
+    const marketImpliedNoGoal = hasOdds ? 1 / odds : null;
+    const marketImpliedGoal = hasOdds ? 1 - marketImpliedNoGoal : null;
+    const edge = hasOdds ? (pGoal - marketImpliedGoal) : null;
+
+    const ruleProb = pGoal >= 0.85;
+    const ruleOdds = hasOdds && odds >= 1.30 && odds <= 1.65;
+
+    let verdictClass, verdictTitle;
+    if (ruleProb && ruleOdds) { verdictClass = 'go'; verdictTitle = '✓ GO — meets both Golden Rules'; }
+    else if (ruleProb || ruleOdds) { verdictClass = 'caution'; verdictTitle = '⚠ CAUTION — meets one rule, not both'; }
+    else { verdictClass = 'nobet'; verdictTitle = '⛔ NO BET — outside the framework'; }
+
+    const liability = hasOdds ? stake * (odds - 1) : null;
+
+    let html = '';
+
+    html += '<div class="headline">';
+    html += '<div class="num">' + fmtPct(pGoal) + '</div>';
+    html += '<div class="label">chance of a goal being scored' + (blended ? ' · live xG blended' : '') + '</div>';
+    html += '</div>';
+
+    html += '<div class="stat-grid">';
+    html += '<div class="stat"><div class="v">' + lambdaRemaining.toFixed(2) + '</div><div class="l">λ remaining</div></div>';
+    html += '<div class="stat"><div class="v">' + fmtOdds(fairOdds) + '</div><div class="l">fair lay odds</div></div>';
+    html += '<div class="stat"><div class="v">' + (edge !== null ? (edge >= 0 ? '+' : '') + (edge * 100).toFixed(1) + 'pp' : '—') + '</div><div class="l">edge vs market</div></div>';
+    html += '</div>';
+
+    html += '<div class="gh-alert ' + verdictClass + '">';
+    html += '<div class="gh-alert-title">' + verdictTitle + '</div>';
+    html += '<ul>';
+    html += '<li><span>' + (ruleProb ? '✓' : '✗') + '</span> Model P(goal) ≥ 85% <span class="m">(' + fmtPct(pGoal) + ')</span></li>';
+    html += '<li><span>' + (ruleOdds ? '✓' : '✗') + '</span> Lay odds in 1.30–1.65 <span class="m">(' + (hasOdds ? odds.toFixed(2) : 'not entered') + ')</span></li>';
+    html += '</ul>';
+    html += '</div>';
+
+    if (hasOdds) {
+      html += '<div class="trade-grid">';
+      html += '<div class="stat"><div class="v">' + fmtMoney(stake) + '</div><div class="l">stake</div></div>';
+      html += '<div class="stat"><div class="v">' + fmtMoney(liability) + '</div><div class="l">liability</div></div>';
+      html += '<div class="stat"><div class="v">' + fmtMoney(stake) + '</div><div class="l">profit if goal</div></div>';
+      html += '</div>';
+    }
+
+    results.innerHTML = html;
+
+    try {
+      localStorage.setItem('layUnder05Calc', JSON.stringify({ teamA, teamB, stake }));
+    } catch (e) {}
+  }
+
+  ['minute','stoppage','teamA','teamB','liveXG','odds','stake'].forEach(id => {
+    $(id).addEventListener('input', calc);
+  });
+
+  try {
+    const saved = JSON.parse(localStorage.getItem('layUnder05Calc'));
+    if (saved) {
+      if (saved.teamA != null) $('teamA').value = saved.teamA;
+      if (saved.teamB != null) $('teamB').value = saved.teamB;
+      if (saved.stake != null) $('stake').value = saved.stake;
+    }
+  } catch (e) {}
+
+  calc();
+</script>
+</body>
+</html>
